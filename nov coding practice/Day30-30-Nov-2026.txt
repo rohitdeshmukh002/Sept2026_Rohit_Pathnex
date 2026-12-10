@@ -206,3 +206,48 @@ spec:
   ports:
     - port: 80
       targetPort: 80
+
+## Jenkins
+
+pipeline {
+    agent any
+    environment {
+        INSTITUTE_NAME  = "pathnex"
+        TEAM            = "DevOps"
+        ENV             = "dev"
+    }
+    stages {
+        stage ('Infrastructure') {
+            steps {
+                echo  "creating infrastructure for ${INSTITUTE_NAME}"
+                
+                dir('terraform') {
+                    sh '''
+                        terraform init
+                        terraform validate
+                        terraform plan \
+                          -var="ami_id=${AMI_ID}" \
+                          -var="project=${PROJECT}"
+                        terraform apply -auto-approve \
+                          -var="ami_id=${AMI_ID}" \
+                          -var="project=${PROJECT}"
+                    '''
+                }
+            }
+        }
+        stage ( 'app-deployment' ) {
+            steps {
+                 sh '''
+                    ansible-playbook \
+                      -i inventory \
+                      create-user.yml
+
+                    kubectl apply -f deployment.yaml
+
+                    kubectl rollout status \
+                      deployment/pathnex-app
+                '''
+            }
+        }
+    }
+}
