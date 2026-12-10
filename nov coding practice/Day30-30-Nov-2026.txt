@@ -132,3 +132,77 @@ spec:
         resources:
           requests:
             storage: 5Gi
+
+
+---
+- name: create Pathnex admin user
+  hosts: all
+  become: yes
+  
+  vars:
+    username: pathnex-admin
+    ssh_key: "ssh-ed 1233s"
+
+  tasks:
+    - name: create user
+      user:
+        name: "{{ username }}"
+        shell: /bin/bash
+        create_home: yes
+        state: present
+    - name: create ssh directory
+      file:
+        path: "home/{{ username }}/.ssh"
+        state: directory
+        owner: "{{ username }}"
+    - name: add ssh public key
+      authorized_key:
+        user: "{{ username }}"
+        key: "{{ ssh_key }}"
+        state: present
+
+# terraform
+
+resource "aws_instance" "pathnex_ec2" {
+    ami             = "ami-23456yhfdsdfgbvc"
+    instance_type   = "t3.micro"
+    Key_name        = file(pathnex.pem)
+
+    tags = {
+        name  = "server-ec2"
+    }
+}
+
+# Kubernetes
+
+apiVersion: apps/v1
+kind: Deployment
+metadata: 
+  name: nginx
+spec:
+  replicas: 2
+  selector: 
+    matchLabels:
+      apps: nginx
+  template:
+    metadata:
+      labels:
+        apps: nginx
+    spec:
+     containers:
+      - name: nginx
+        image: nginx:latest
+        ports:
+          - containersPort: 80
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-service
+spec:
+  type: ClusterIP
+  selector: 
+     app: nginx
+  ports:
+    - port: 80
+      targetPort: 80
