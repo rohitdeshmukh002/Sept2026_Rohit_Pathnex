@@ -1,0 +1,137 @@
+# Day 03 — Users, SGs, Env Vars
+
+## 🔹 Ansible — Create User
+
+---
+- name: Create Pathnex user
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Create user
+      user:
+        name: Pathnex-admin
+        shell: /bin/bash
+
+## 🔹 Terraform — Security Group (r6i.4xlarge EC2)
+
+provider "aws" {
+    region = "us-east-1"
+}
+
+resource "aws_security_group" "Pathnex-sg" {
+    name            = "Pathnex-sg"
+    description     = "this is the Security Group"
+
+    ingress {
+        to_port     = 80
+        from_port   = 80
+        protocol    = "tcp"
+        cidr_blocks = ["0.0.0.0/0"]
+    }
+
+    egress {
+        to_port     = 0
+        from_port   = 0
+        protocol    = "-1"
+        cidr_blocks = ["0.0.0.0/0"]
+    }
+}
+
+resource "aws_instance"  "PathnexEC2" {
+    ami                     = "ami-23232edasdcdsd"
+    instance_type           = "r6i.4xlarge"
+    vpc_security_group_ids  = [aws_security_group.PathnexSG.id]
+
+    tags = {
+        Name = "Pathnex-server"
+    }
+}
+
+## 🔹 Kubernetes — Add Environment Variables
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pathnex-env-pod
+spec:
+  containers:
+    - name: app
+      image: nginx
+      env:
+       - name: APP_ENV
+         value: "production"
+
+## 🔹 Shell Script — Check File Exists
+
+#!/bin/bash
+
+FILE="/tmp/Pathnex.txt"
+
+if [-f "$FILE"]; then
+    echo "file exist"
+else
+    echo "file does exist"
+fi
+
+# NodeJS Build
+## 🔹 Jenkins Pipeline — NodeJS Build
+You will learn how to **install dependencies, run tests, and build a NodeJS project**.
+
+pipeline {
+    agent any
+    tools {
+        nodejs 'NodeJS-16'
+    }
+    stages {
+        stage ('checkout') {
+            steps {
+                git url: 'https://github.com/Pathnex/sample-node-app.git'
+            }
+        }
+        stage ('install Dependencies') {
+            steps {
+                sh 'npm install'
+            }
+        }
+        stage ('run tests') {
+            steps {
+                sh 'npm run test'
+            }
+        }
+        stage ('Build') {
+            steps {
+                sh 'npm run build'
+            }
+        }
+    }
+}
+
+## 🔹 GitLab CI — NodeJS Build
+
+stages:
+    - install
+    - test
+    - build
+
+install:
+    stage: install
+    image: node:16
+    script:
+        - git url: 'https://github.com/rohitdeshmukh002/cohert.Git'
+        - cd cohert
+        - npm install
+
+test:
+    stage: test
+    image: node:18
+    script:
+        - cd cohert
+        - npm test
+
+build:
+    stage: build
+    image: node:16
+    script:
+        - cd cohert
+        - npm run build
