@@ -1,0 +1,5 @@
+---
+env: production
+app_name: Recruitment Portal
+app_version: 1.0
+

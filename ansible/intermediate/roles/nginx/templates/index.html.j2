@@ -1,0 +1,268 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevOps Infrastructure Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #080d1a;
+            color: #ffffff;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+            color: #7c9cff;
+            letter-spacing: 1px;
+        }
+
+        .status {
+            background: #103c31;
+            color: #4ade80;
+            padding: 10px 18px;
+            border-radius: 30px;
+            font-size: 13px;
+            border: 1px solid #246b50;
+        }
+
+        .hero {
+            padding: 50px;
+            border-radius: 22px;
+            background: linear-gradient(120deg, #18264a, #251747, #102d3d);
+            border: 1px solid #34436d;
+            margin-bottom: 30px;
+        }
+
+        .hero .subtitle {
+            color: #a5b4fc;
+            font-size: 13px;
+            letter-spacing: 3px;
+            font-weight: 600;
+        }
+
+        .hero h1 {
+            font-size: clamp(30px, 5vw, 48px);
+            margin: 20px 0;
+        }
+
+        .hero h1 span {
+            color: #70a5ff;
+        }
+
+        .hero p {
+            color: #c3cce0;
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        .section-title {
+            margin: 35px 0 20px;
+            font-size: 19px;
+            color: #cbd5e1;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: #111a2d;
+            padding: 28px;
+            border-radius: 18px;
+            border: 1px solid #26344e;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            border-color: #648bff;
+            box-shadow: 0 10px 30px rgba(80, 120, 255, 0.12);
+        }
+
+        .icon {
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            color: #94a3b8;
+            font-size: 12px;
+            letter-spacing: 1.5px;
+            margin-bottom: 13px;
+        }
+
+        .value {
+            font-size: 22px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .hostname {
+            color: #70a5ff;
+        }
+
+        .ip {
+            color: #facc15;
+        }
+
+        .environment {
+            color: #4ade80;
+        }
+
+        .app {
+            color: #fb923c;
+        }
+
+        .version {
+            color: #c084fc;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 55px;
+            padding: 25px;
+            border-top: 1px solid #26344e;
+            color: #718096;
+            font-size: 13px;
+        }
+
+        .footer span {
+            color: #7c9cff;
+        }
+
+        @media (max-width: 600px) {
+            .hero {
+                padding: 30px 22px;
+            }
+
+            .card {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <!-- HEADER -->
+        <header class="header">
+            <div class="logo">⚡ DEVOPS CONTROL CENTER</div>
+            <div class="status">● INFRASTRUCTURE ACTIVE</div>
+        </header>
+
+        <!-- HERO SECTION -->
+        <section class="hero">
+            <div class="subtitle">WELCOME TO YOUR INFRASTRUCTURE</div>
+
+            <h1>
+                Hello, <span>{{ inventory_hostname }}</span> 🚀
+            </h1>
+
+            <p>
+                Your infrastructure is configured and managed
+                through Ansible Automation.
+                Monitor your server and application details below.
+            </p>
+        </section>
+
+        <!-- SERVER INFORMATION -->
+        <h2 class="section-title">🖥️ Server Information</h2>
+
+        <section class="cards">
+
+            <div class="card">
+                <div class="icon">🖥️</div>
+                <h3>SERVER HOSTNAME</h3>
+                <div class="value hostname">
+                    {{ inventory_hostname }}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="icon">🌐</div>
+                <h3>SERVER IP ADDRESS</h3>
+                <div class="value ip">
+                    {{ ansible_host }}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="icon">🌍</div>
+                <h3>ENVIRONMENT</h3>
+                <div class="value environment">
+                    {{ env }}
+                </div>
+            </div>
+
+        </section>
+
+        <!-- APPLICATION INFORMATION -->
+        <h2 class="section-title">📦 Application Information</h2>
+
+        <section class="cards">
+
+            <div class="card">
+                <div class="icon">📦</div>
+                <h3>APPLICATION NAME</h3>
+                <div class="value app">
+                    {{ app_name }}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="icon">🚀</div>
+                <h3>APPLICATION VERSION</h3>
+                <div class="value version">
+                    v{{ app_version }}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="icon">🤖</div>
+                <h3>AUTOMATION TOOL</h3>
+                <div class="value hostname">
+                    Ansible
+                </div>
+            </div>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            Powered by <span>Ansible Automation</span>
+            | DevOps Infrastructure Dashboard
+            | 2026
+        </footer>
+
+    </div>
+</body>
+</html>
