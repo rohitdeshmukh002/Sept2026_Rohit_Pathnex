@@ -1,0 +1,57 @@
+---
+- name: install nginx and start service
+  hosts: servers
+  become: yes
+
+  tasks:
+
+    - name: create user for node1
+      user:
+        name: rohit
+        state: present
+        shell: /bin/bash
+      when: inventory_hostname == "node1" 
+
+    - name: create three user on node 2
+      user:
+        name: "{{ item }}"
+        state: present
+        shell: /bin/bash
+      loop:
+        - rohit
+        - rahul
+        - amit
+      when: inventory_hostname == "node2"
+      
+
+    - name: install git, nginx and docker
+      yum:
+        name: "{{ item }}"
+        state: present
+      loop:
+        - docker
+        - nginx
+        - git
+    
+    - name: start service
+      service:
+        name: "{{ item }}"
+        state: started
+        enabled: yes
+      loop:
+        - docker
+        - nginx
+
+    - name: install apache on node 2
+      yum:
+        name: httpd
+        state: present
+      when: inventory_hostname == "node"
+      notify: start httpd
+    
+  handlers:
+    - name: start httpd
+      service:
+        name: httpd
+        state: started
+        enabled: yes
