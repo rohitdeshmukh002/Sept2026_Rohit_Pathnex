@@ -1,0 +1,7 @@
+---
+- name: Configure Linux servers
+  hosts: servers
+  become: yes
+
+  roles:
+    - nginx
