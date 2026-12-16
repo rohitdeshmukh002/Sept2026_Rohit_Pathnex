@@ -1,0 +1,83 @@
+# Day 06 — Introduction to CloudFormation and Kubernetes Advanced Concepts
+
+## 🔹 Ansible — Install Docker
+
+---
+- name: install docker
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: install docker
+      yum:
+        name: docker
+        state: present
+    - name: start docker
+      service:
+        name: docker
+        state: started
+        enabled: yes
+        
+🔹 Terraform — Provisioning EC2 with VPC
+
+resource "aws_vpc" "main" {
+    cidr_block  = "10.0.0.0/16"
+}
+
+resource "aws_instance" "pathnex_ec2" {
+    ami             = "ami-ddfs423sdfsd"
+    instance_type   = "t3.medium"
+    subnet_id       = aws_subnet.main.id
+
+    tags = {
+        Name = "Pathnex-EC2"
+    }
+}
+
+🔹 Kubernetes — Pod with Volume Mount
+
+apiVersion: v1
+kind: Pod
+metadata: 
+  name: pathnex-pod
+spec:
+  containers:
+    - name: app
+      image: nginx:latest
+      volumeMounts:
+        - mountPath: /usr/share/nginx/html
+          name: html-volume
+  volume:
+    - name: html-volume
+      hostPath:
+        path: /data
+        type: Directory
+
+🔹 Shell Script — Check for Running Services
+
+#!/bin/bash
+
+services=("nginx" "docker" "httpd")
+for service in "${service[@]}"
+do
+  if systemctl is-active --quiet $service; then
+    echo "$service is running"
+  else
+    echo "$service is not running"
+  fi
+done
+
+🔹 Docker
+# Node.js Application (JavaScript)
+
+console.log("Hello pathnex");
+
+# Docker File
+
+FROM node:18
+WORKDIR /opt/pathnex//node-app
+copy app.js /opt/pathnex/node-app/
+CMD ["node", "/opt/pathnex/node-app/all"]
+
+# Real Path
+/opt/pathnex/node-app
