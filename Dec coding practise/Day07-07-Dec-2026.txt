@@ -116,3 +116,90 @@ deploy:
         - git clone 'https://github.com/rohitdeshmukh002/cohert.git'
         - cd cohert
         - echo "Deploying to $ENVIRONMENT by $INSTITUTE_NAME"
+
+Day 07 — Automating Cloud Infrastructure with Terraform & Ansible
+
+🔹 Ansible — Setup Nginx with Custom Config
+
+---
+- name: Setup Nginx with custom config
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Isntall nginx
+      yum:
+        name: nginx
+        state: present
+    - name: update config file 
+      copy:
+        src:nginx.conf
+        dest:/etc/nginx/nginx.conf
+    - name: start service
+      service:
+        name: start
+        state: restarted
+
+🔹 Terraform — Provision EC2 with IAM Role
+
+resource "aws_iam_role" "ec2_role" {
+    name                = "Pathnex_ec2_role"
+    assume_role_policy  = jsonencode ({
+        Version     = "2012-12-17"
+        Statement   = [
+            Action  = "sts:AssumeRole"
+            Effect  = "Allow"
+            Principal = {
+                Service = "ec2.amazonaws.com"
+            }
+        ]
+    })
+}
+
+resource "aws_instance" "pathnex_ec2" {
+  ami           = "ami-0abcd1234abcd1234"
+  instance_type = "t2.medium"
+  iam_instance_profile = aws_iam_role.ec2_role.name
+  tags = {
+    Name = "Pathnex-EC2"
+  }
+}
+
+🔹 Kubernetes — ConfigMap and Secret Management
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pathnex-config
+data:
+  app.properties: |
+    key = value
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: pathnex-secret
+type: Opaque
+data:
+    password: jksdhfrsdfdsf
+
+🔹 Shell Script — Archive Logs
+#!/bin/bash
+tar -czf /var/log/archived_logs.tar.gz /var/log/*.log
+
+
+🔹 Docker Java Application 
+# JavaScript
+class Hello {
+    public static void main(String[] args) {
+        System.out.println("Hello Pathnex");
+    }
+}
+
+# Docker File
+FROM openjdk:17
+WORKDIR /opt/pathnex/java-app
+COPY Hello.java /opt/pathnex/java-app/
+RUN javac /opt/pathnex/java-app/Hello.java
+CMD ["java", "-cp", "/opt/pathnex/java-app", "Hello"]
