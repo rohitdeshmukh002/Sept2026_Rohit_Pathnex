@@ -1,0 +1,118 @@
+# Day 07 — SPEED TYPING
+
+Rewrite ALL FOUR from scratch:
+
+1. Ansible: Install nginx
+2. Terraform: EC2 (choose any Pathnex instance)
+3. Kubernetes: Deployment 2 replicas
+4. Shell: Print date + uptime
+
+Set a timer: **20 minutes**
+
+# Ansible
+
+---
+- name: install nginx
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: install nginx
+      yum:
+        name: nginx
+        state: present
+    - name: start service
+      service:
+        name: nginx
+        state: started
+
+# Terraform EC2
+
+resource "aws" {
+    region = "ap-south-1"
+}
+
+resource "aws_instance" "tcs_server" {
+    ami             = "ami-dsfd324324zxcds"
+    instance_type   = "t3.micro"
+
+    tags = {
+        Name = "Tcs-server"
+    }
+}
+
+# kubernates deployment
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pathnex-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: pathnex-app
+  template:
+    metadata:
+      labels:
+        app: pathnex-app
+    spec:
+      containers:
+        - name: app
+          image: nginx
+          ports:
+            - containersPort: 8080
+
+# shell script
+
+#!/bin/bash
+
+echo "Date: $(date)"
+
+echo "update: $(uptime)"
+
+# Parameterized Builds
+
+## 🔹 Jenkins Pipeline — Parameterized
+You will learn how to **create parameterized builds in Jenkins**.
+
+pipeline {
+    agent any
+    parameters {
+        string(name: 'ENVIRONMENT', defaultValue: 'dev', description: 'Deployment Environment')
+    }
+    environment {
+        INSTITUTE_NAME = "Pathnex"
+    }
+
+    stages {
+        stage ('Checkout') {
+            steps {
+                git url: 'https://github.com/rohitdeshmukh002/cohert.git'
+            }
+        }
+        stage ('Deploy') {
+            steps {
+                sh 'echo "Deploying to $ENVIRONMENT by $INSTITUTE_NAME"'
+            }
+        }
+    }
+}
+
+## 🔹 GitLab CI — Parameterized via Variables
+You will learn how to **use variables to parameterize GitLab jobs**.
+
+stages:
+    - deploy
+
+variables:
+    INSTITUTE_NAME: "Pathnex"
+    ENVIRONMENT: "dev"
+
+deploy:
+    stage: deploy
+    image: alpine:latest
+    Script:
+        - git clone 'https://github.com/rohitdeshmukh002/cohert.git'
+        - cd cohert
+        - echo "Deploying to $ENVIRONMENT by $INSTITUTE_NAME"
