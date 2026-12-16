@@ -1,5 +1,6 @@
 
 services:
+
   backend:
     build:
       context: ./backend
@@ -7,6 +8,8 @@ services:
     container_name: recruitment-backend
     ports:
       - "3000:3000"
+    environment:
+      APP_ENV: ${APP_ENV}
     restart: unless-stopped
 
   frontend:
