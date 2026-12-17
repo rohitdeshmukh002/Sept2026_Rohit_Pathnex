@@ -1,0 +1,102 @@
+Day 08 — Introduction to Docker and CI/CD Pipelines
+
+🔹 Ansible — Install Docker Compose
+
+---
+- name: Isntall docker compose
+  hosts: all
+  become: yes
+  
+  tasks:
+    - name: install dependencies
+      yum:
+        name: python3-pip 
+        state: present
+    - name: install docker compose
+      pip:
+        name: docker compose
+
+🔹 Terraform — EC2 with Security Group and EBS Volume
+
+resource "aws_security_group" "Pathnex_sg" {
+    name            = "pathnex-sg"
+    description     = "This is the sg"
+
+    egress {
+        to_port     = 22
+        from_port   = 22
+        protocol    = tcp
+        cidr_blocks = ["0.0.0.0/0"]
+    }
+}
+
+resource "aws_instance" "Pathnex_ec2" {
+    ami                 = "ami-dsf34dfdsr324sdfsdf"
+    instance_type       = "t3.micro"
+    security_groups     = [aws_security_group.Pathnex_sg.name]
+
+    tags = {
+        Name = "pathnex-sg"
+    }
+}
+
+🔹 Kubernetes — Service with NodePort
+
+apiVersion: v1
+kind: service
+metadata:
+  name: pathnex-service
+spec:
+  type: nodePort
+  selector:
+    app: pathnex-app
+  ports:
+    - protocol: TCP
+      port: 80
+      nodePort: 30007
+
+🔹 Jenkinsfile — Docker Build and Push
+
+pipeline {
+    agent any
+    stages {
+        stage ('Build docker image') {
+            script {
+                docker.build('Pathnex_app')
+            }
+        }
+        stage ('Push docker image') {
+            steps {
+                script {
+                    docker.withRegistry('https://docker.io', 'docker-credentials') {
+                        docker.image('pathnex-app').push('latest')
+                    }
+                }
+            }
+        }
+    }
+}
+
+🔹 GitLab CI/CD — Build & Push Docker Image
+
+stages:
+    - build
+    - push
+
+build:
+    stage: build
+    script:
+      - docker build -t pathnex-app .
+
+push:
+    stage: push
+    script:
+      - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD"
+      - docker push pathnex-app
+
+🔹 Docker
+# Alpine Linux
+
+FROM alpine: latest
+WORKDIR /opt/pathnex/alpine-app
+CMD ["echo", "Hello Pathnex"]
