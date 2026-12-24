@@ -1,0 +1,137 @@
+Day 19 — Advanced Monitoring, Logging, and Security
+
+🔹 Ansible — Setup Prometheus for Monitoring
+
+---
+- name: install prometheus for Monitoring
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: install prometheus
+      yum:
+        name: 
+          - prometheus
+          - Prometheus-node-exporter
+    
+    - name: start prometheus
+      service:
+        name: prometheus
+        state: started
+        enabled: yes
+
+🔹 Terraform — Setup AWS CloudWatch for Monitoring
+
+resource "aws_cloudwatch_log_group" "pathnex_log_group" {
+    name        = "pathnex-log-group"
+}
+
+resource "aws_cloudwatch_log_stream" "pathnex_log_stream" {
+    log_group_name  = aws_cloudwatch_log_group.pathnex_log_group.name
+    name            = "pathnex-log-stream"
+}
+
+🔹 Kubernetes — Deploy Fluentd for Logging
+
+apiversion: apps/v1
+kind: Deployment
+metadata:
+  name: fluentd
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+       app: fluentd
+  template:
+    metadata:
+      labels:
+        app: fluentd
+    spec:
+      containers:
+        - name: app
+          image: fluentd
+          ports:
+            - containerPort: 24224
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: Fluentd
+spec: 
+  selector:
+    app: fluentd
+  ports:
+    - protocol: TCP
+    - port: 24224
+
+🔹 Jenkinsfile — Integrating Prometheus Monitoring in Pipeline
+
+pipeline {
+    agent any
+    stages {
+        stage ('Build') {
+            steps {
+                echo 'building docker image'
+                docker.image('pathnex-web-app')
+            }
+        }
+        stage ('Test') {
+            steps {
+                echo 'Running tests...'
+            }
+        }
+        stage ('Monitor Deployment') {
+            steps {
+                script {
+                    sh 'kubectl apply -f deployment.yaml'
+                    sh 'kubectl get pods --watch'
+                }
+            }
+        }
+    }
+}
+
+🔹 GitLab CI/CD — Prometheus and Logging Integration
+
+stages:
+   - build
+   - push
+   - deploy
+
+build:
+    stage: build
+    script:
+      - docker build -t pathnex-web-push
+    
+test:
+    stage: push
+    script:
+      - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD"
+      - docker push pathnex-web-app
+
+deploy:
+    stage: deploy
+    script:
+      - kubectl apply -f deployment.yaml
+      - kubectl get pods --watch
+
+
+🔹 Docker
+
+# Flask Application (Python)
+
+from flask import Flask
+app = Flask(__name__)
+@app.route('/')
+def home():
+    return "Hello Pathnex"
+app.run(host='0.0.0.0', port=5000)
+
+# Docker File
+
+FROM python:3.11
+WORKDIR /opt/pathnex/flask-app
+COPY . /opt/pathnex/flask-app/
+RUN pip install flask
+CMD ["python", "/opt/pathnex/flask-app/app.py"]
