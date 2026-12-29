@@ -108,3 +108,20 @@ resource "aws_instance" "web" {
     aws_s3_bucket.app
   ]
 }
+
+
+variable "server" {
+  type = object({
+    name          = string
+    instance_type = string
+    volume_size   = number
+    monitoring    = bool
+  })
+
+  default = {
+    name          = "web-server"
+    instance_type = "t3.micro"
+    volume_size   = 20
+    monitoring    = true
+  }
+}
